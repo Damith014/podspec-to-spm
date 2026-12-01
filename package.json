@@ -1,0 +1,187 @@
+{
+  "name": "podspec-to-spm",
+  "displayName": "Podspec to SPM",
+  "description": "Convert CocoaPods .podspec projects to Swift Package Manager (Package.swift). Works fully offline.",
+  "version": "1.1.0",
+  "publisher": "zeromarketingdev",
+  "license": "MIT",
+  "engines": {
+    "vscode": "^1.75.0"
+  },
+  "categories": [
+    "Other"
+  ],
+  "keywords": [
+    "cocoapods",
+    "podspec",
+    "swift package manager",
+    "spm",
+    "ios"
+  ],
+  "main": "./dist/extension.js",
+  "activationEvents": [
+    "workspaceContains:**/*.podspec"
+  ],
+  "contributes": {
+    "commands": [
+      {
+        "command": "podspecToSpm.convertWorkspace",
+        "title": "Convert All Podspecs to Package.swift",
+        "category": "Podspec to SPM"
+      },
+      {
+        "command": "podspecToSpm.convertFile",
+        "title": "Convert This Podspec to Package.swift",
+        "category": "Podspec to SPM"
+      },
+      {
+        "command": "podspecToSpm.previewWorkspace",
+        "title": "Preview Conversion (write nothing)",
+        "category": "Podspec to SPM"
+      },
+      {
+        "command": "podspecToSpm.validate",
+        "title": "Validate Package.swift (offline)",
+        "category": "Podspec to SPM"
+      },
+      {
+        "command": "podspecToSpm.buildXcode",
+        "title": "Build Package with Xcode (iOS Simulator)",
+        "category": "Podspec to SPM"
+      },
+      {
+        "command": "podspecToSpm.showReport",
+        "title": "Show Last Conversion Report",
+        "category": "Podspec to SPM"
+      },
+      {
+        "command": "podspecToSpm.addDependencyMapping",
+        "title": "Map a Pod Dependency to a Git URL",
+        "category": "Podspec to SPM"
+      }
+    ],
+    "menus": {
+      "explorer/context": [
+        {
+          "command": "podspecToSpm.convertFile",
+          "when": "resourceFilename =~ /\\.podspec(\\.json)?$/",
+          "group": "navigation@50"
+        }
+      ],
+      "editor/title": [
+        {
+          "command": "podspecToSpm.convertFile",
+          "when": "resourceFilename =~ /\\.podspec(\\.json)?$/",
+          "group": "navigation"
+        }
+      ],
+      "commandPalette": [
+        {
+          "command": "podspecToSpm.convertFile",
+          "when": "resourceFilename =~ /\\.podspec(\\.json)?$/"
+        }
+      ]
+    },
+    "configuration": {
+      "title": "Podspec to SPM",
+      "properties": {
+        "podspecToSpm.subspecMode": {
+          "type": "string",
+          "enum": [
+            "merge",
+            "split"
+          ],
+          "default": "merge",
+          "enumDescriptions": [
+            "Default subspecs become ONE target (same module name as CocoaPods, no code changes). Other subspecs become extra targets.",
+            "Every subspec becomes its own target/module (needs import changes in code)."
+          ],
+          "description": "How subspecs are converted."
+        },
+        "podspecToSpm.dependencyMap": {
+          "type": "object",
+          "default": {},
+          "markdownDescription": "Maps pod names to Swift packages, for pods that are not in this workspace and not well-known. Example:\n```json\n{ \"MyCompanyCore\": { \"url\": \"https://git.company.com/ios/MyCompanyCore.git\", \"product\": \"MyCompanyCore\", \"from\": \"1.0.0\" } }\n```\nUse `path` instead of `url` for a local folder.",
+          "additionalProperties": {
+            "type": "object",
+            "properties": {
+              "url": {
+                "type": "string"
+              },
+              "path": {
+                "type": "string"
+              },
+              "product": {
+                "type": "string"
+              },
+              "package": {
+                "type": "string"
+              },
+              "from": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "podspecToSpm.swiftToolsVersion": {
+          "type": "string",
+          "default": "5.9",
+          "description": "swift-tools-version written at the top of Package.swift (5.9 = Xcode 15+)."
+        },
+        "podspecToSpm.includeTests": {
+          "type": "boolean",
+          "default": true,
+          "description": "Convert test_spec blocks into test targets."
+        },
+        "podspecToSpm.generateExportsFile": {
+          "type": "boolean",
+          "default": true,
+          "description": "For mixed Swift/ObjC pods, add SPMExports.swift so `import Pod` also exposes the ObjC part."
+        },
+        "podspecToSpm.useCocoaPods": {
+          "type": "string",
+          "enum": [
+            "auto",
+            "always",
+            "never"
+          ],
+          "default": "auto",
+          "markdownDescription": "`auto`: read podspecs with `pod ipc spec` when CocoaPods is installed (offline, most exact), else the built-in parser. `never`: built-in parser only."
+        },
+        "podspecToSpm.podPath": {
+          "type": "string",
+          "default": "pod",
+          "description": "Path to the CocoaPods `pod` command."
+        },
+        "podspecToSpm.swiftPath": {
+          "type": "string",
+          "default": "swift",
+          "description": "Path to the `swift` command used for validation."
+        },
+        "podspecToSpm.overwriteExistingPackageSwift": {
+          "type": "boolean",
+          "default": false,
+          "description": "Overwrite an existing Package.swift without asking."
+        },
+        "podspecToSpm.reviewBeforeWriting": {
+          "type": "boolean",
+          "default": true,
+          "description": "Ask before writing files."
+        }
+      }
+    }
+  },
+  "scripts": {
+    "build": "node build.mjs",
+    "package": "node build.mjs && vsce package --no-dependencies --allow-missing-repository"
+  },
+  "devDependencies": {
+    "@types/node": "^20.19.43",
+    "@types/picomatch": "^4.0.3",
+    "@types/vscode": "1.75",
+    "@vscode/vsce": "^4.1.1",
+    "esbuild": "^0.28.2",
+    "picomatch": "^4.0.7",
+    "typescript": "^5.9.3"
+  }
+}
